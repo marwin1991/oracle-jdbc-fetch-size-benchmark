@@ -1,0 +1,28 @@
+services:
+  oracle:
+    image: docker.io/gvenzl/oracle-free:23.26.4-slim-faststart
+    environment:
+      # throwaway password of a local test container
+      ORACLE_PASSWORD: bench
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    command: ["-host=0.0.0.0", "-config=/toxiproxy.json"]
+    volumes:
+      - ./toxiproxy.json:/toxiproxy.json:ro,z
+    ports:
+      - "127.0.0.1:8474:8474"
+
+  bench:
+    image: docker.io/library/eclipse-temurin:21.0.13.1_2-jdk
+    profiles: ["bench"]
+    working_dir: /work
+    volumes:
+      - .:/work:z
+    environment:
+      ORACLE_PASSWORD: bench
